@@ -13,6 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
+offline = ["scikit-learn>=1.2"]
 
 [project.scripts]
 scramble = "latent_scramble.cli:main"

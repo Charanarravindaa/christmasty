@@ -12,6 +12,7 @@ Both passes draw candidates from WordNet, a masked language model (BERT), or bot
 Detectors evaluated against:
 - `openai-community/roberta-base-openai-detector` (RoBERTa-based, classic OpenAI GPT-2 detector)
 - A perplexity + burstiness heuristic computed against GPT-2 (Binoculars/GPTZero-style)
+- `HeuristicAIDetector` (offline) — multi-feature heuristic (AI-tell density, sentence-length CV, type-token ratio) calibrated against NLTK Brown
 
 ## Status
 
@@ -76,11 +77,33 @@ print(report.before["roberta"].ai_probability, "->", report.after["roberta"].ai_
 
 ## Evaluation
 
+With HuggingFace access (real detectors):
+
 ```bash
 python scripts/evaluate.py --epsilon 1.0 --candidates wordnet
 ```
 
 Prints original vs. scrambled text and the AI-probability shift per detector.
+
+### Offline evaluation (no HF, no torch needed)
+
+Uses `HeuristicAIDetector` + `TFIDFSemantic` from `latent_scramble.offline`. Only requires `nltk` and `scikit-learn` (`pip install -e '.[offline]'`).
+
+```bash
+python scripts/evaluate_offline.py
+```
+
+On three ChatGPT-style passages, with the default DP+adversarial settings (ε=3.0, WordNet candidates):
+
+```
+ sample    before   after DP   after ADV   sem_sim  edits
+      1    0.7879     0.7447      0.6200     0.719     21
+      2    0.6519     0.5663      0.4520     0.785     17
+      3    0.6690     0.6556      0.4110     0.715     24
+   mean    0.7029     0.6555      0.4943     0.740   20.7
+```
+
+Two of three samples cross the 0.5 threshold and get reclassified from "AI" to "Human". The remaining sample is close to the threshold (0.62). The heuristic detector can only fall so far because the perturbers are word-level; sentence-length variability (a strong AI/human signal) is untouched. A sentence-restructuring pass on top would push the score further.
 
 ## Tests
 
@@ -96,13 +119,16 @@ pytest tests/
 
 ```
 latent_scramble/
-  detectors.py     RoBERTa OpenAI detector + perplexity/burstiness detector
+  base.py          Light dataclasses (DetectionResult) + Detector Protocol
+  detectors.py     RoBERTa OpenAI detector + perplexity/burstiness detector (needs HF)
+  offline.py       Heuristic AI detector + TF-IDF semantic guard (no HF, no torch)
   candidates.py    WordNet + masked-LM candidate generators
   semantic.py      MiniLM mean-pooled cosine similarity guard
   perturbers.py    DPPerturber (exponential mechanism) + AdversarialPerturber (greedy)
   pipeline.py      Scrambler: compose DP and adversarial passes, run before/after eval
   cli.py           argparse CLI
-scripts/evaluate.py
+scripts/evaluate.py            HF-backed evaluation
+scripts/evaluate_offline.py    nltk + sklearn evaluation
 tests/test_smoke.py
 ```
 

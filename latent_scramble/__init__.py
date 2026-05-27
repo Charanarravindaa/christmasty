@@ -18,6 +18,8 @@ __all__ = [
     "SemanticGuard",
     "WordNetCandidates",
     "MaskedLMCandidates",
+    "HeuristicAIDetector",
+    "TFIDFSemantic",
 ]
 
 
@@ -34,6 +36,8 @@ _LAZY: dict[str, tuple[str, str]] = {
     "SemanticGuard": (".semantic", "SemanticGuard"),
     "WordNetCandidates": (".candidates", "WordNetCandidates"),
     "MaskedLMCandidates": (".candidates", "MaskedLMCandidates"),
+    "HeuristicAIDetector": (".offline", "HeuristicAIDetector"),
+    "TFIDFSemantic": (".offline", "TFIDFSemantic"),
 }
 
 

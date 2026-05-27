@@ -111,6 +111,31 @@ def test_adversarial_perturber_runs_and_logs():
     assert isinstance(result.text, str) and len(result.text) > 0
 
 
+def test_heuristic_detector_separates_ai_from_human():
+    from latent_scramble.offline import HeuristicAIDetector
+
+    det = HeuristicAIDetector()
+    ai = (
+        "The rapid development of artificial intelligence has led to numerous "
+        "breakthroughs. Moreover, machine learning algorithms revolutionize "
+        "industries. Furthermore, this facilitates seamless integration of "
+        "robust solutions. Additionally, comprehensive ecosystems enhance "
+        "productivity significantly."
+    )
+    human = (
+        "I went to the store this morning and forgot my umbrella. Sky looked "
+        "fine when I left, but halfway there the rain came down hard. I ducked "
+        "into a cafe and ordered coffee while waiting it out. The barista joked "
+        "about my drenched hoodie. By the time I made it home, my shopping list "
+        "had turned to pulp in my pocket."
+    )
+    ai_score = det.score(ai)
+    human_score = det.score(human)
+    assert ai_score.ai_probability > human_score.ai_probability
+    assert ai_score.label == "AI"
+    assert human_score.label == "Human"
+
+
 def test_adversarial_perturber_no_op_when_no_candidates():
     text = "alpha beta gamma"
 
