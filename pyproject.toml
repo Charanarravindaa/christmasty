@@ -1,0 +1,25 @@
+[project]
+name = "latent-scramble"
+version = "0.1.0"
+description = "Post-hoc text perturbation to evade AI-content detectors via differential privacy and adversarial substitution."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.0",
+    "transformers>=4.30",
+    "nltk>=3.8",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+scramble = "latent_scramble.cli:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["latent_scramble*"]
